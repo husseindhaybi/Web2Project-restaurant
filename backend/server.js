@@ -11,9 +11,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const JWT_SECRET = 'your-secret-key-change-in-production';
+const JWT_SECRET = '1239787';
+// Dr Hyda ana ghayarto krml wa2t rfaato aa render l2n htteto bl .env
 
-// ================= DB =================
 // const pool = mysql.createPool({
 //   host: 'localhost',
 //   user: 'root',
@@ -22,8 +22,8 @@ const JWT_SECRET = 'your-secret-key-change-in-production';
 //   port: 3307,
 // });
 
-require('dotenv').config(); // اذا كنت تستعمل ES5
-// لو كنت تستخدم import، خليها: import 'dotenv/config';
+require('dotenv').config();
+
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -43,7 +43,7 @@ app.get("/test", async (req, res) => {
   }
 });
 
-// ================= MULTER =================
+
 if (!fs.existsSync('uploads')) {
   fs.mkdirSync('uploads');
 }
@@ -64,10 +64,10 @@ const upload = multer({
   }
 });
 
-// serve images
+
 app.use('/uploads', express.static('uploads'));
 
-// ================= AUTH MIDDLEWARE =================
+
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -92,7 +92,7 @@ const isAdmin = (req, res, next) => {
   next();
 };
 
-// ================= AUTH =================
+
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { username, email, password, full_name, phone, address } = req.body;
@@ -159,7 +159,7 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-// ================= ORDERS =================
+
 app.post('/api/orders', authenticateToken, async (req, res) => {
   try {
     const { items, total_amount } = req.body;
@@ -186,7 +186,7 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
   }
 });
 
-// ================= ADMIN ORDERS =================
+
 app.get('/api/admin/orders', authenticateToken, isAdmin, async (req, res) => {
   const [orders] = await pool.query(`
     SELECT o.*, u.username, u.email, u.phone,
@@ -206,13 +206,13 @@ app.get('/api/admin/orders', authenticateToken, isAdmin, async (req, res) => {
   res.json({ success: true, orders });
 });
 
-// ================= MENU =================
+
 app.get('/api/admin/menu', authenticateToken, isAdmin, async (req, res) => {
   const [items] = await pool.query('SELECT * FROM menu_items ORDER BY id DESC');
   res.json({ success: true, items });
 });
 
-// ✅ ADD MENU ITEM (WITH MULTER)
+
 app.post(
   '/api/admin/menu',
   authenticateToken,
@@ -353,7 +353,7 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
-// ================= ADMIN: GET CONTACT MESSAGES =================
+
 app.get(
   "/api/admin/messages",
   authenticateToken,
@@ -371,7 +371,7 @@ app.get(
   }
 );
 
-// ================= ADMIN: DELETE MESSAGE =================
+
 app.delete(
   "/api/admin/messages/:id",
   authenticateToken,
@@ -410,7 +410,7 @@ app.get('/api/orders/:id', authenticateToken, async (req, res) => {
 
 
 
-// ================= SERVER =================
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
